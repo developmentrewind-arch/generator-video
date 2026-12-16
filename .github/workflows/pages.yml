@@ -24,8 +24,8 @@ jobs:
       # Isi dengan alamat lengkap berakhiran / bila memakai domain sendiri. Kosongkan untuk alamat github.io otomatis.
       SITE_URL: ""
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/configure-pages@v6
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
       - name: Siapkan situs
         run: |
           set -e
@@ -40,8 +40,9 @@ jobs:
           printf '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>%s</loc><lastmod>%s</lastmod></url></urlset>\n' "$URL" "$(date -u +%F)" > site/sitemap.xml
           cp LICENSE NOTICE.md site/
           touch site/.nojekyll
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+          include-hidden-files: true
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
