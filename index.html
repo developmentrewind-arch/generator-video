@@ -84410,6 +84410,7 @@ const $=s=>document.querySelector(s);
 const LANGS=[['id-ID','Indonesia'],['en-US','English (US)'],['en-GB','English (UK)'],['ms-MY','Melayu'],['fil-PH','Filipino'],['es-ES','Español'],['fr-FR','Français'],['de-DE','Deutsch'],['it-IT','Italiano'],['pt-BR','Português (Brasil)'],['nl-NL','Nederlands'],['sv-SE','Svenska'],['da-DK','Dansk'],['nb-NO','Norsk'],['fi-FI','Suomi'],['pl-PL','Polski'],['cs-CZ','Čeština'],['hu-HU','Magyar'],['ro-RO','Română'],['el-GR','Ελληνικά'],['tr-TR','Türkçe'],['ru-RU','Русский'],['uk-UA','Українська'],['he-IL','עברית'],['ar-SA','العربية'],['hi-IN','हिन्दी'],['bn-BD','বাংলা'],['th-TH','ไทย'],['vi-VN','Tiếng Việt'],['ja-JP','日本語'],['ko-KR','한국어'],['zh-CN','中文（简体）'],['zh-TW','中文（繁體）']];
 let mode='idea',scenes=[],cur=0,prog=0,runId=0,playing=false,sample=null,downloads=null,voices=[];
 const W=960,H=540,cv=$('#cv'),ctx=cv.getContext('2d');
+const intCode=l=>{const[a,b]=l.toLowerCase().split('-');if(a==='en')return b==='gb'?'en':'en-us';if(a==='nb')return'no';return MESPEAK_DATA.voices[a]?a:null};
 $('#lang').innerHTML=LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');
 $('#lang').value='id-ID';
 const PH={idea:'Contoh: Sejarah singkat kopi dan bagaimana ia menyebar ke seluruh dunia',script:'Tempel naskah Anda di sini. Isi naskah akan dibagi menjadi adegan.',article:'Tempel artikel di sini. Isinya dibagi per kalimat menjadi adegan (tanpa peringkasan).'};
@@ -84489,7 +84490,6 @@ ctx.textAlign='left';ctx.font='600 16px system-ui,sans-serif';ctx.fillStyle='rgb
 $('#style').onchange=draw;
 
 // ---------- Mesin suara internal (eSpeak) ----------
-const intCode=l=>{const[a,b]=l.toLowerCase().split('-');if(a==='en')return b==='gb'?'en':'en-us';if(a==='nb')return'no';return MESPEAK_DATA.voices[a]?a:null};
 let ME=null,AC=null,DEST=null,curSrc=null;const cache=new Map();
 const ensureAC=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()};
 const ENG={};
