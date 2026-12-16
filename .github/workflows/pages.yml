@@ -1,0 +1,47 @@
+name: Deploy ke GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      # Isi dengan alamat lengkap berakhiran / bila memakai domain sendiri. Kosongkan untuk alamat github.io otomatis.
+      SITE_URL: ""
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - name: Siapkan situs
+        run: |
+          set -e
+          OWNER=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
+          REPO="${GITHUB_REPOSITORY#*/}"
+          if [ -n "${SITE_URL}" ]; then URL="${SITE_URL}"
+          elif [ "$(echo "$REPO" | tr '[:upper:]' '[:lower:]')" = "${OWNER}.github.io" ]; then URL="https://${OWNER}.github.io/"
+          else URL="https://${OWNER}.github.io/${REPO}/"; fi
+          mkdir -p site
+          sed "s#__SITE_URL__#${URL}#g" index.html > site/index.html
+          printf 'User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' "$URL" > site/robots.txt
+          printf '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>%s</loc><lastmod>%s</lastmod></url></urlset>\n' "$URL" "$(date -u +%F)" > site/sitemap.xml
+          cp LICENSE NOTICE.md site/
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5
